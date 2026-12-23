@@ -102,15 +102,19 @@ export function india(n) {
   return o;
 }
 
+// Points that ride on landmarks: pos holds three landmark numbers and a kind, meta holds where the point sits between them.
 export async function face(n) {
-  const f = await fetch('/data/face.json').then(r => r.json()), P = f.lm, o = blank(n); let i = 0;
+  const f = await fetch('/data/face.json').then(r => r.json()), o = blank(n); let i = 0;
   const tris = []; for (let k = 0; k + 2 < f.tess.length; k += 3) tris.push([f.tess[k][0], f.tess[k + 1][0], f.tess[k + 2][0]]);
-  const nrm = tris.map(([a, b, c]) => { const e = P[b].map((v, k) => v - P[a][k]), g = P[c].map((v, k) => v - P[a][k]); let q = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]]; const l = Math.hypot(...q) || 1; if (q[2] < 0) q = q.map(v => -v); return q.map(v => v / l); });
-  const lerp = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
-  while (i < n * .4) { const k = R() * f.tess.length | 0, [a, b] = f.tess[k], p = lerp(P[a], P[b], R()), m = nrm[Math.min(nrm.length - 1, k / 3 | 0)]; put(o, i++, ...p, 0, ...m, .5); }
-  while (i < n * .62) { const k = R() * tris.length | 0; let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const [a, b, c] = tris[k].map(q => P[q]); put(o, i++, ...a.map((q, j) => q + (b[j] - q) * u + (c[j] - q) * v), 0, ...nrm[k], .16); }
-  while (i < n * .7) { const k = R() * 468 | 0, a = R() * 6.283, r = Math.sqrt(R()) * .008; put(o, i++, P[k][0] + Math.cos(a) * r, P[k][1] + Math.sin(a) * r, P[k][2] + .004, 0, 0, 0, 1, .95); }
-  while (i < n * .9) { const g = f.feat[R() * f.feat.length | 0], [a, b] = g[R() * g.length | 0], p = lerp(P[a], P[b], R()); put(o, i++, p[0] + (R() - .5) * .006, p[1] + (R() - .5) * .006, p[2] + .006, 0, 0, 0, 1, .9); }
-  while (i < n) { const e = R() < .5 ? 468 : 473, c = P[e], q = P[e + 1], r = Math.hypot(q[0] - c[0], q[1] - c[1]) || .05, a = R() * 6.283, d = R() < .45 ? 1 : R() ** .5 * .42; put(o, i++, c[0] + Math.cos(a) * r * d, c[1] + Math.sin(a) * r * d, c[2] + .03, 1, 0, 0, 1, 1); }
-  return { ...o, hero: f.hero, aspect: f.aspect, oval: f.feat[5].filter((_, k) => k % 3 === 0).map(e => P[e[0]]) };
+  while (i < n * .4) { const t = tris[R() * tris.length | 0], e = R() * 3 | 0; put(o, i++, t[e], t[(e + 1) % 3], t[(e + 2) % 3], 0, R(), 0, 0, .5); }
+  while (i < n * .62) { const t = tris[R() * tris.length | 0]; let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; } put(o, i++, ...t, 0, u, v, 0, .16); }
+  while (i < n * .7) put(o, i++, R() * 468 | 0, 0, 0, 2, R() * 6.283, Math.sqrt(R()) * .008, .004, .95);
+  while (i < n * .9) { const g = f.feat[R() * f.feat.length | 0], [a, b] = g[R() * g.length | 0]; put(o, i++, a, b, 0, 3, R(), 0, .006, .9); }
+  while (i < n) { const e = R() < .5 ? 468 : 473; put(o, i++, e, e + 1, 0, 1, R() * 6.283, R() < .45 ? 1 : R() ** .5 * .42, .03, 1); }
+  return { ...o, lm: f.lm, oval: f.feat[5].filter((_, k) => k % 3 === 0).map(e => e[0]) };
+}
+const BONES = [[0, 1, .34], [1, 2, .3], [2, 3, .24], [3, 4, .2], [5, 6, .22], [6, 7, .19], [7, 8, .165], [9, 10, .225], [10, 11, .195], [11, 12, .17], [13, 14, .21], [14, 15, .18], [15, 16, .16], [17, 18, .185], [18, 19, .16], [19, 20, .145]], PALM = [[0, 1, 5], [0, 5, 9], [0, 9, 13], [0, 13, 17], [1, 2, 5]];
+export function hand(n) {
+  const o = blank(n); for (let i = 0; i < n; i++) { const h = i % 2; if (R() < .7) { const [a, b, r] = BONES[R() * BONES.length | 0]; put(o, i, a + h * 21, b + h * 21, R() * 1.3 - .15, 4, R() * 6.283, r, 0, .62 + R() * .3); } else { const t = PALM[R() * PALM.length | 0]; let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; } put(o, i, ...t.map(q => q + h * 21), 5, u, v, R() < .5 ? -1 : 1, .55 + R() * .3); } }
+  return o;
 }

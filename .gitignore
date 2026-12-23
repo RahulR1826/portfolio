@@ -12,3 +12,7 @@ docs
 PRODUCT.md
 tools/*
 !tools/page.mjs
+!tools/vision.mjs
+
+# Copied from node_modules by tools/vision.mjs
+public/vision
